@@ -413,8 +413,9 @@
     .overflow-hidden-card { overflow: hidden; }
     .deck-card { overflow: hidden; padding: 0 !important; }
     .deck-card-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 12px; flex: 1; justify-content: space-between; }
-    .browse-filters-grid { display: flex; flex-wrap: wrap; gap: 8px; }
-    .browse-filters-grid select { flex: 1 1 110px; min-width: 0; }
+    .browse-filters-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (min-width: 640px) { .browse-filters-grid { grid-template-columns: repeat(4, 1fr); } }
+    .browse-filters-grid select { width: 100%; min-width: 0; }
     .front-illus-wrap { margin-bottom: 4px; }
     .card-front, .card-back { min-height: 445px !important; }
     @media (min-width: 640px) {
@@ -467,6 +468,152 @@
       background: var(--foreground) !important;
       color: var(--background) !important;
       border-color: var(--foreground) !important;
+    }
+  </style>
+
+  <style id="v4-import-css">
+    .import-dropzone {
+      border: 2px dashed color-mix(in srgb, var(--primary) 42%, var(--border));
+      background: color-mix(in srgb, var(--primary) 5%, var(--background));
+      border-radius: 16px;
+      padding: 20px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .import-dropzone:hover,
+    .import-dropzone.is-dragover {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 11%, var(--background));
+    }
+    .import-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--secondary);
+      border: 1px solid var(--border);
+    }
+    .import-tab-btn {
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted-foreground);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .import-tab-btn.is-active {
+      background: var(--card);
+      color: var(--foreground);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .import-preview-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .import-preview-table th,
+    .import-preview-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      vertical-align: middle;
+    }
+    .import-preview-table th {
+      font-weight: 600;
+      color: var(--muted-foreground);
+      background: var(--secondary);
+    }
+    .import-preview-wrap {
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--background);
+    }
+    .import-row-dup {
+      opacity: 0.52;
+    }
+    .action-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .import-secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .import-secondary-btn:hover {
+      background: var(--secondary);
+    }
+    @media (min-width: 640px) {
+      .import-secondary-btn { font-size: 13px; }
+    }
+    .import-summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .import-textarea {
+      width: 100%;
+      min-height: 118px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 12.5px;
+      line-height: 1.55;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      resize: vertical;
+    }
+    .import-tpl-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--link);
+      background: none;
+      border: none;
+      padding: 2px 4px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .import-options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .import-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      margin-bottom: 4px;
+    }
+    .import-select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 12.5px;
     }
   </style>
 </head>
@@ -796,7 +943,13 @@
             <h2 class="text-lg font-bold">مجموعات المفردات</h2>
             <p class="text-xs text-[var(--muted-foreground)]">8 مجموعات مصوّرة تغطي الحياة اليومية، المحادثات، المنزل، العمل، السفر، الصحة، التقنية، والمشاعر.</p>
           </div>
-          <button id="btn-decks-add" type="button" class="tap-btn shrink-0 px-3.5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold hover:opacity-95">+ بطاقة جديدة</button>
+          <div class="action-btn-group">
+            <button id="btn-decks-import" type="button" class="tap-btn import-secondary-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>استيراد ملف</span>
+            </button>
+            <button id="btn-decks-add" type="button" class="tap-btn shrink-0 px-3.5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold hover:opacity-95">+ بطاقة</button>
+          </div>
         </div>
         <div id="decks-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </section>
@@ -806,9 +959,15 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 class="text-lg font-bold">قائمة المفردات</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">160 مفردة وتعبيراً على نمط Oxford 3000 مقسّمة حسب الاستخدام اليومي ومستوى CEFR.</p>
+            <p class="text-xs text-[var(--muted-foreground)]">160 مفردة وتعبيراً على نمط Oxford 3000 — مع إمكانية الإضافة أو الاستيراد من ملفات CSV / TXT / JSON.</p>
           </div>
-          <button id="btn-browse-add" type="button" class="tap-btn shrink-0 px-3.5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold hover:opacity-95">+ إضافة مفردة</button>
+          <div class="action-btn-group">
+            <button id="btn-browse-import" type="button" class="tap-btn import-secondary-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>استيراد ملف</span>
+            </button>
+            <button id="btn-browse-add" type="button" class="tap-btn shrink-0 px-3.5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold hover:opacity-95">+ إضافة مفردة</button>
+          </div>
         </div>
 
         <!-- Search & Filters -->
@@ -911,6 +1070,7 @@
           <h3 class="text-sm font-bold">إدارة البيانات والنسخ الاحتياطي</h3>
           <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">يُحفظ تقدمك تلقائياً في المتصفح. يمكنك تصدير نسخة احتياطية بصيغة JSON أو استيرادها في أي وقت.</p>
           <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-progress-import-cards" type="button" class="tap-btn px-3.5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-95">استيراد بطاقات (CSV/TXT/JSON)</button>
             <button id="btn-export" type="button" class="tap-btn px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-medium hover:opacity-90">تصدير البيانات</button>
             <label class="tap-btn px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-medium hover:opacity-90 cursor-pointer">
               استيراد البيانات
@@ -1074,6 +1234,100 @@
         <button data-close-modal="modal-card" type="button" class="tap-btn px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--secondary)] text-sm font-medium">إلغاء</button>
       </div>
     </form>
+  </div>
+
+
+  <!-- ==================== BULK IMPORT CARDS MODAL ==================== -->
+  <div id="modal-import-cards" class="hidden fixed inset-0 z-40 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xl p-5 space-y-3.5 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold">استيراد مفردات من ملف خارجي</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">يدعم ملفات <span class="ltr font-mono">CSV, TSV, TXT (Anki), JSON</span> أو اللصق المباشر</p>
+        </div>
+        <button data-close-modal="modal-import-cards" type="button" class="tap-btn w-8 h-8 rounded-lg bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] flex items-center justify-center" aria-label="إغلاق">✕</button>
+      </div>
+
+      <!-- Mode Switcher: Upload File | Paste Text -->
+      <div class="import-tabs" role="tablist">
+        <button id="imp-tab-file" type="button" class="import-tab-btn is-active" role="tab">رفع ملف من الجهاز</button>
+        <button id="imp-tab-paste" type="button" class="import-tab-btn" role="tab">لصق قائمة نصية</button>
+      </div>
+
+      <!-- File Upload Panel -->
+      <div id="imp-panel-file" class="space-y-2">
+        <label id="imp-dropzone" class="import-dropzone block">
+          <input id="imp-file-input" type="file" accept=".csv,.tsv,.txt,.json,text/csv,text/tab-separated-values,text/plain,application/json" class="hidden" />
+          <div class="space-y-1">
+            <svg class="mx-auto text-[var(--primary)]" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <div id="imp-file-name" class="text-sm font-semibold text-[var(--foreground)]">اختر ملفاً أو اسحبه إلى هنا</div>
+            <div class="text-xs text-[var(--muted-foreground)]">مثال أعمدة: <span class="ltr font-mono">word, meaning, exEn, exAr, cefr, deck</span></div>
+          </div>
+        </label>
+        <div class="flex items-center justify-between flex-wrap gap-2 text-xs">
+          <span class="text-[var(--muted-foreground)]">ليس لديك ملف جاهز؟</span>
+          <div class="flex items-center gap-3">
+            <button id="btn-dl-tpl-csv" type="button" class="import-tpl-link">تحميل نموذج CSV</button>
+            <button id="btn-dl-tpl-json" type="button" class="import-tpl-link">تحميل نموذج JSON</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paste Text Panel -->
+      <div id="imp-panel-paste" class="hidden space-y-2">
+        <textarea id="imp-paste-input" class="import-textarea" dir="auto" placeholder="اكتب كل مفردة في سطر، مثال:&#10;curiosity, فضول, Curiosity leads to discovery., الفضول يقود إلى الاكتشاف., B1&#10;break a leg - حظاً سعيداً&#10;resilience&#9;مرونة نفسية"></textarea>
+        <button id="btn-imp-parse-paste" type="button" class="tap-btn w-full py-2 rounded-xl border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] text-xs font-semibold hover:opacity-90">معاينة القائمة</button>
+      </div>
+
+      <!-- Target Deck / CEFR Defaults -->
+      <div class="import-options-grid">
+        <div>
+          <label for="imp-default-deck" class="import-label">المجموعة الافتراضية</label>
+          <select id="imp-default-deck" class="import-select"></select>
+        </div>
+        <div>
+          <label for="imp-default-cefr" class="import-label">المستوى الافتراضي (CEFR)</label>
+          <select id="imp-default-cefr" class="import-select">
+            <option value="A1">A1 — مبتدئ</option>
+            <option value="A2">A2 — أساسي</option>
+            <option value="B1" selected>B1 — متوسط</option>
+            <option value="B2">B2 — فوق متوسط</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="flex items-center gap-2 text-xs text-[var(--foreground)] cursor-pointer select-none">
+        <input id="imp-skip-dups" type="checkbox" checked class="w-4 h-4 accent-[var(--primary)]" />
+        <span>تخطي الكلمات المكررة الموجودة مسبقاً</span>
+      </label>
+
+      <!-- Live Preview Box -->
+      <div id="imp-preview-area" class="hidden space-y-2">
+        <div id="imp-summary" class="import-summary-bar"></div>
+        <div class="import-preview-wrap">
+          <table class="import-preview-table">
+            <thead>
+              <tr>
+                <th>الكلمة / التعبير</th>
+                <th>المعنى</th>
+                <th>المستوى</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody id="imp-preview-body"></tbody>
+          </table>
+        </div>
+        <p id="imp-more-note" class="hidden text-xs text-[var(--muted-foreground)] text-center"></p>
+      </div>
+
+      <div id="imp-error-msg" class="hidden rounded-xl p-2.5 text-xs border danger-box text-[var(--foreground)]"></div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-2 pt-1">
+        <button id="btn-imp-confirm" type="button" disabled class="tap-btn flex-1 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold disabled:opacity-45 disabled:cursor-not-allowed">إضافة البطاقات</button>
+        <button data-close-modal="modal-import-cards" type="button" class="tap-btn px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--secondary)] text-sm font-medium">إلغاء</button>
+      </div>
+    </div>
   </div>
 
   <!-- Studio Neural Audio Bundle (embedded offline base64 MP3) -->
@@ -2313,7 +2567,7 @@
       btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close-modal")));
     });
 
-    ["modal-settings", "modal-card"].forEach(id => {
+    ["modal-settings", "modal-card", "modal-import-cards"].forEach(id => {
       document.getElementById(id).addEventListener("click", (e) => {
         if (e.target.id === id) closeModal(id);
       });
@@ -2550,8 +2804,8 @@
     // Keyboard shortcuts
     document.addEventListener("keydown", (e) => {
       if (e.target.matches("input, textarea, select")) return;
-      if (!document.getElementById("modal-settings").classList.contains("hidden") || !document.getElementById("modal-card").classList.contains("hidden")) {
-        if (e.key === "Escape") { closeModal("modal-settings"); closeModal("modal-card"); }
+      if (!document.getElementById("modal-settings").classList.contains("hidden") || !document.getElementById("modal-card").classList.contains("hidden") || !document.getElementById("modal-import-cards").classList.contains("hidden")) {
+        if (e.key === "Escape") { closeModal("modal-settings"); closeModal("modal-card"); closeModal("modal-import-cards"); }
         return;
       }
       if (activeTab !== "study" || !currentCard) return;
@@ -2579,6 +2833,403 @@
         }
       };
     }
+
+
+    /* ------------------------------------------------------------
+       9B. EXTERNAL FILE & PASTE BULK IMPORTER (CSV/TSV/TXT/JSON)
+    ------------------------------------------------------------ */
+    let impParsedCards = [];
+    let impSkippedRows = 0;
+
+    function normalizeDeckId(raw, fallback) {
+      if (!raw) return fallback;
+      const v = String(raw).trim().toLowerCase();
+      const map = {
+        daily: "daily", "الأساسيات اليومية": "daily", "الأساسيات": "daily", "يومي": "daily", "everyday": "daily",
+        conversation: "conversation", "تعابير المحادثة": "conversation", "المحادثة": "conversation", "محادثة": "conversation", "idioms": "conversation", "phrases": "conversation",
+        home: "home", "المنزل والتسوّق": "home", "المنزل": "home", "التسوق": "home", "التسوّق": "home", "shopping": "home", "food": "home",
+        work: "work", "العمل والدراسة": "work", "العمل": "work", "الدراسة": "work", "study": "work", "business": "work",
+        travel: "travel", "السفر والمواصلات": "travel", "السفر": "travel", "transport": "travel",
+        health: "health", "الصحة والجسم": "health", "الصحة": "health", "body": "health", "medical": "health",
+        tech: "tech", "التقنية والإنترنت": "tech", "التقنية": "tech", "الإنترنت": "tech", "technology": "tech",
+        expressive: "expressive", "المشاعر والشخصية": "expressive", "المشاعر": "expressive", "كلمات معبّرة": "expressive", "feelings": "expressive"
+      };
+      return map[v] || (DECKS.some(d => d.id === v) ? v : fallback);
+    }
+
+    function normalizeCefr(raw, fallback) {
+      const v = String(raw || "").trim().toUpperCase();
+      return ["A1", "A2", "B1", "B2"].includes(v) ? v : fallback;
+    }
+
+    function mapHeaderKey(h) {
+      const k = String(h || "").trim().toLowerCase().replace(/[\s_-]+/g, "");
+      if (["word", "english", "term", "front", "phrase", "vocab", "الكلمة", "المفردة", "التعبير", "إنجليزي", "انجليزي"].includes(k)) return "word";
+      if (["meaning", "arabic", "translation", "back", "def", "definition", "المعنى", "الترجمة", "عربي"].includes(k)) return "meaning";
+      if (["ipa", "ipaus", "pronunciation", "phonetic", "النطق", "الصوتيات"].includes(k)) return "ipa";
+      if (["ipauk"].includes(k)) return "ipaUK";
+      if (["pos", "partofspeech", "type", "النوع", "نوعالكلمة"].includes(k)) return "pos";
+      if (["cefr", "level", "difficulty", "المستوى", "مستوى"].includes(k)) return "cefr";
+      if (["deck", "category", "topic", "group", "المجموعة", "القسم", "التصنيف"].includes(k)) return "deck";
+      if (["exen", "example", "exampleen", "sentence", "مثال", "الجملة", "مثالإنجليزي"].includes(k)) return "exEn";
+      if (["exar", "examplear", "sentencetranslation", "ترجمةالمثال", "مثالعربي"].includes(k)) return "exAr";
+      if (["note", "notes", "explanation", "ملاحظة", "شرح"].includes(k)) return "note";
+      if (["tip", "hint", "نصيحة"].includes(k)) return "tip";
+      if (["dlga", "dialoguea", "a"].includes(k)) return "dlgA";
+      if (["dlgb", "dialogueb", "b"].includes(k)) return "dlgB";
+      if (["kind"].includes(k)) return "kind";
+      return null;
+    }
+
+    function parseDelimitedLine(line, delim) {
+      const out = [];
+      let cur = "";
+      let inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (inQ) {
+          if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+          else if (ch === '"') inQ = false;
+          else cur += ch;
+        } else {
+          if (ch === '"' && cur === "") inQ = true;
+          else if (ch === delim) { out.push(cur.trim()); cur = ""; }
+          else cur += ch;
+        }
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
+    function detectDelimiter(lines, ext) {
+      if (ext === "tsv") return "\t";
+      const sample = lines.slice(0, 5);
+      const countChar = (ch) => sample.reduce((s, l) => s + (l.split(ch).length - 1), 0);
+      if (countChar("\t") >= sample.length) return "\t";
+      if (countChar(";") >= sample.length && countChar(";") > countChar(",")) return ";";
+      if (countChar("|") >= sample.length && countChar("|") > countChar(",")) return "|";
+      if (countChar(",") >= sample.length) return ",";
+      return null;
+    }
+
+    function buildNormalizedCard(obj, defaultDeck, defaultCefr) {
+      const word = String(obj.word || "").trim();
+      const meaning = String(obj.meaning || "").trim();
+      if (!word || !meaning) return null;
+      const posRaw = String(obj.pos || "").trim();
+      const isPhrase = obj.kind === "phrase" || word.includes(" ") || ["عبارة", "فعل مركّب", "تعبير محادثة", "phrase", "idiom", "phrasal verb"].includes(posRaw.toLowerCase());
+      return {
+        word,
+        meaning,
+        ipaUS: String(obj.ipaUS || obj.ipa || "").trim(),
+        ipaUK: String(obj.ipaUK || obj.ipa || obj.ipaUS || "").trim(),
+        pos: posRaw || (isPhrase ? "تعبير محادثة" : "مفردة"),
+        cefr: normalizeCefr(obj.cefr, defaultCefr),
+        deck: normalizeDeckId(obj.deck, defaultDeck),
+        exEn: String(obj.exEn || "").trim(),
+        exAr: String(obj.exAr || "").trim(),
+        note: String(obj.note || "").trim(),
+        tip: String(obj.tip || "").trim(),
+        dlgA: String(obj.dlgA || "").trim(),
+        dlgB: String(obj.dlgB || "").trim(),
+        kind: isPhrase ? "phrase" : "word",
+        icon: isPhrase ? "check_chat" : "stars_book"
+      };
+    }
+
+    function parseImportText(rawText, ext = "") {
+      const clean = String(rawText || "").replace(/^\uFEFF/, "").trim();
+      const defaultDeck = document.getElementById("imp-default-deck").value || "daily";
+      const defaultCefr = document.getElementById("imp-default-cefr").value || "B1";
+      impSkippedRows = 0;
+
+      if (!clean) return [];
+
+      // Try JSON first when extension is json or starts with [ / {
+      if (ext === "json" || clean.startsWith("[") || clean.startsWith("{")) {
+        const parsed = JSON.parse(clean);
+        const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.cards) ? parsed.cards : (Array.isArray(parsed.customCards) ? parsed.customCards : null));
+        if (!arr) throw new Error("ملف JSON يجب أن يحتوي على مصفوفة بطاقات أو مفتاح cards.");
+        const out = [];
+        for (const item of arr) {
+          if (!item || typeof item !== "object") { impSkippedRows++; continue; }
+          const mapped = {};
+          for (const [k, v] of Object.entries(item)) {
+            const mk = mapHeaderKey(k) || k;
+            mapped[mk] = v;
+          }
+          const c = buildNormalizedCard(mapped, defaultDeck, defaultCefr);
+          if (c) out.push(c);
+          else impSkippedRows++;
+        }
+        return out;
+      }
+
+      // Delimited / TXT lines
+      const lines = clean.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith("#"));
+      if (lines.length === 0) return [];
+
+      const delim = detectDelimiter(lines, ext);
+      const out = [];
+      let headerMap = null;
+      let startIdx = 0;
+
+      if (delim) {
+        const firstCols = parseDelimitedLine(lines[0], delim);
+        const mappedFirst = firstCols.map(mapHeaderKey);
+        if (mappedFirst.includes("word") && mappedFirst.includes("meaning")) {
+          headerMap = mappedFirst;
+          startIdx = 1;
+        }
+      }
+
+      for (let i = startIdx; i < lines.length; i++) {
+        const line = lines[i];
+        let cols = [];
+        if (delim) {
+          cols = parseDelimitedLine(line, delim);
+        } else {
+          // Support simple "word - meaning" or "word : meaning" or "word = meaning"
+          const m = line.match(/^(.+?)\s+(?:-+|–|—|=|:)\s+(.+)$/) || line.match(/^([^:=]+?)[:=]\s*(.+)$/);
+          if (m) cols = [m[1].trim(), m[2].trim()];
+        }
+        if (cols.length < 2) { impSkippedRows++; continue; }
+        let obj = {};
+        if (headerMap) {
+          headerMap.forEach((field, idx) => {
+            if (field && cols[idx] !== undefined) obj[field] = cols[idx];
+          });
+        } else {
+          obj = {
+            word: cols[0],
+            meaning: cols[1],
+            exEn: cols[2] || "",
+            exAr: cols[3] || "",
+            cefr: cols[4] || "",
+            deck: cols[5] || "",
+            pos: cols[6] || "",
+            note: cols[7] || ""
+          };
+        }
+        const c = buildNormalizedCard(obj, defaultDeck, defaultCefr);
+        if (c) out.push(c);
+        else impSkippedRows++;
+      }
+      return out;
+    }
+
+    function refreshImportPreview() {
+      const previewArea = document.getElementById("imp-preview-area");
+      const summaryEl = document.getElementById("imp-summary");
+      const tbody = document.getElementById("imp-preview-body");
+      const moreNote = document.getElementById("imp-more-note");
+      const confirmBtn = document.getElementById("btn-imp-confirm");
+      const skipDups = document.getElementById("imp-skip-dups").checked;
+
+      if (impParsedCards.length === 0) {
+        previewArea.classList.add("hidden");
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = "إضافة البطاقات";
+        return;
+      }
+
+      const existingSet = new Set(allCards().map(c => c.word.trim().toLowerCase()));
+      const seenBatch = new Set();
+      let readyCount = 0;
+      let dupCount = 0;
+
+      const annotated = impParsedCards.map(c => {
+        const key = c.word.trim().toLowerCase();
+        const isDup = existingSet.has(key) || seenBatch.has(key);
+        seenBatch.add(key);
+        if (isDup && skipDups) dupCount++;
+        else readyCount++;
+        return { card: c, isDup };
+      });
+
+      summaryEl.innerHTML =
+        `<span class="px-2.5 py-0.5 rounded-full font-semibold badge-soft-success tabular-nums">${readyCount} جاهزة للإضافة</span>` +
+        (dupCount > 0 ? `<span class="px-2.5 py-0.5 rounded-full font-medium badge-soft-warning tabular-nums">${dupCount} مكررة (ستُتخطى)</span>` : "") +
+        (impSkippedRows > 0 ? `<span class="px-2.5 py-0.5 rounded-full font-medium badge-soft-muted tabular-nums">${impSkippedRows} أسطر متجاهَلة</span>` : "");
+
+      const sample = annotated.slice(0, 8);
+      tbody.innerHTML = sample.map(({ card, isDup }) => `
+        <tr class="${isDup && skipDups ? "import-row-dup" : ""}">
+          <td class="ltr font-semibold" style="text-align:left;">${escapeHtml(card.word)}</td>
+          <td>${escapeHtml(card.meaning)}</td>
+          <td><span class="cefr-badge cefr-${card.cefr} ltr">${card.cefr}</span></td>
+          <td class="text-xs">${isDup && skipDups ? "مكررة" : "جديدة"}</td>
+        </tr>`).join("");
+
+      if (annotated.length > 8) {
+        moreNote.classList.remove("hidden");
+        moreNote.textContent = `... و ${annotated.length - 8} بطاقة أخرى لن تُعرض كلها هنا.`;
+      } else {
+        moreNote.classList.add("hidden");
+      }
+
+      previewArea.classList.remove("hidden");
+      confirmBtn.disabled = readyCount === 0;
+      confirmBtn.textContent = readyCount > 0 ? `إضافة ${readyCount} بطاقة الآن` : "لا توجد بطاقات جديدة";
+    }
+
+    let lastImportRaw = "";
+    let lastImportExt = "";
+
+    function runImportParse(raw, ext) {
+      const errBox = document.getElementById("imp-error-msg");
+      errBox.classList.add("hidden");
+      lastImportRaw = raw;
+      lastImportExt = ext;
+      try {
+        impParsedCards = parseImportText(raw, ext);
+        if (impParsedCards.length === 0) {
+          errBox.textContent = "لم يتم العثور على بطاقات صالحة. تأكد أن كل سطر يحتوي على الكلمة الإنجليزية والمعنى بالعربية.";
+          errBox.classList.remove("hidden");
+        }
+      } catch (err) {
+        impParsedCards = [];
+        errBox.textContent = "تعذّر قراءة الملف: " + (err && err.message ? err.message : "صيغة غير مدعومة");
+        errBox.classList.remove("hidden");
+      }
+      refreshImportPreview();
+    }
+
+    function openImportCardsModal() {
+      const sel = document.getElementById("imp-default-deck");
+      sel.innerHTML = DECKS.map(d => `<option value="${d.id}">${d.name}</option>`).join("");
+      if (studyDeck !== "all") sel.value = studyDeck;
+      document.getElementById("imp-file-input").value = "";
+      document.getElementById("imp-file-name").textContent = "اختر ملفاً أو اسحبه إلى هنا";
+      document.getElementById("imp-paste-input").value = "";
+      document.getElementById("imp-error-msg").classList.add("hidden");
+      impParsedCards = [];
+      lastImportRaw = "";
+      lastImportExt = "";
+      switchImportMode("file");
+      refreshImportPreview();
+      openModal("modal-import-cards");
+    }
+
+    function switchImportMode(mode) {
+      const isFile = mode === "file";
+      document.getElementById("imp-tab-file").classList.toggle("is-active", isFile);
+      document.getElementById("imp-tab-paste").classList.toggle("is-active", !isFile);
+      document.getElementById("imp-panel-file").classList.toggle("hidden", !isFile);
+      document.getElementById("imp-panel-paste").classList.toggle("hidden", isFile);
+    }
+
+    function handleImportFileObj(file) {
+      if (!file) return;
+      const ext = (file.name.split(".").pop() || "").toLowerCase();
+      document.getElementById("imp-file-name").textContent = `تم اختيار: ${file.name}`;
+      const reader = new FileReader();
+      reader.onload = () => runImportParse(String(reader.result || ""), ext);
+      reader.onerror = () => {
+        const errBox = document.getElementById("imp-error-msg");
+        errBox.textContent = "تعذّر فتح الملف المختار.";
+        errBox.classList.remove("hidden");
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+
+    function downloadTextFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    ["btn-decks-import", "btn-browse-import", "btn-progress-import-cards"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("click", openImportCardsModal);
+    });
+    document.getElementById("imp-tab-file").addEventListener("click", () => switchImportMode("file"));
+    document.getElementById("imp-tab-paste").addEventListener("click", () => switchImportMode("paste"));
+    document.getElementById("imp-file-input").addEventListener("change", (e) => handleImportFileObj(e.target.files && e.target.files[0]));
+
+    const impDropzone = document.getElementById("imp-dropzone");
+    impDropzone.addEventListener("dragover", (e) => { e.preventDefault(); impDropzone.classList.add("is-dragover"); });
+    impDropzone.addEventListener("dragleave", () => impDropzone.classList.remove("is-dragover"));
+    impDropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      impDropzone.classList.remove("is-dragover");
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) handleImportFileObj(file);
+    });
+
+    document.getElementById("btn-imp-parse-paste").addEventListener("click", () => {
+      runImportParse(document.getElementById("imp-paste-input").value, "txt");
+    });
+
+    ["imp-default-deck", "imp-default-cefr"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => {
+        if (lastImportRaw) runImportParse(lastImportRaw, lastImportExt);
+      });
+    });
+    document.getElementById("imp-skip-dups").addEventListener("change", refreshImportPreview);
+
+    document.getElementById("btn-dl-tpl-csv").addEventListener("click", () => {
+      const csv = "\uFEFFword,meaning,exEn,exAr,cefr,deck,pos,note\n" +
+        'curiosity,فضول,"Curiosity helps you learn faster.",الفضول يساعدك على التعلّم بسرعة.,B1,expressive,اسم,"تُستخدم بشكل إيجابي."\n' +
+        'break the ice,يكسر الجمود,"A quick joke helped break the ice.",نكتة سريعة ساعدت على كسر الجمود.,B2,conversation,تعبير محادثة,"في بداية التعارف."\n' +
+        'discount code,رمز خصم,"Enter the discount code at checkout.",أدخل رمز الخصم عند الدفع.,A2,home,اسم,""\n';
+      downloadTextFile("mufradati-sample.csv", csv, "text/csv;charset=utf-8");
+      showToast("تم تحميل نموذج CSV");
+    });
+
+    document.getElementById("btn-dl-tpl-json").addEventListener("click", () => {
+      const sample = [
+        { word: "motivated", meaning: "متحمّس / ذو دافع", ipa: "/ˈmoʊ.tɪ.veɪ.tɪd/", pos: "صفة", cefr: "B1", deck: "expressive", exEn: "I feel really motivated to study today.", exAr: "أشعر بحماس كبير للدراسة اليوم." },
+        { word: "get along", meaning: "يتفاهم / ينسجم مع", ipa: "/ɡet əˈlɔːŋ/", pos: "فعل مركّب", cefr: "B1", deck: "conversation", exEn: "Do you get along with your new neighbors?", exAr: "هل تنسجم مع جيرانك الجدد؟", dlgA: "How is the new team?", dlgB: "Great! We all get along really well." }
+      ];
+      downloadTextFile("mufradati-sample.json", JSON.stringify(sample, null, 2), "application/json;charset=utf-8");
+      showToast("تم تحميل نموذج JSON");
+    });
+
+    document.getElementById("btn-imp-confirm").addEventListener("click", () => {
+      const skipDups = document.getElementById("imp-skip-dups").checked;
+      const existingSet = new Set(allCards().map(c => c.word.trim().toLowerCase()));
+      const seenBatch = new Set();
+      let added = 0;
+      let skipped = 0;
+      const now = Date.now();
+
+      impParsedCards.forEach((c, idx) => {
+        const key = c.word.trim().toLowerCase();
+        if (skipDups && (existingSet.has(key) || seenBatch.has(key))) {
+          skipped++;
+          return;
+        }
+        seenBatch.add(key);
+        const cardObj = { ...c, id: `c_${now}_${idx}`, isCustom: true };
+        state.customCards.push(cardObj);
+        if ((studyDeck === "all" || studyDeck === cardObj.deck) && (studyLevel === "all" || cardObj.cefr === studyLevel)) {
+          sessionQueue.push(cardObj.id);
+        }
+        added++;
+      });
+
+      if (added > 0) {
+        saveState();
+        updateHeaderStats();
+        renderDeckChips();
+        renderCefrChips();
+        if (!currentCard && sessionQueue.length > 0) loadNextCard({ autoAudio: false });
+        if (activeTab === "browse") renderBrowseView();
+        if (activeTab === "decks") renderDecksView();
+        if (activeTab === "progress") renderProgressView();
+        if (activeTab === "study") updateQueueCounters();
+      }
+
+      closeModal("modal-import-cards");
+      showToast(skipped > 0 ? `تمت إضافة ${added} بطاقة وتخطي ${skipped} مكررة` : `تمت إضافة ${added} بطاقة بنجاح`);
+    });
 
     /* ------------------------------------------------------------
        10. INITIALIZE
